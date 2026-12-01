@@ -138,7 +138,7 @@ def cmd_follow(c: cfg.Config, args) -> None:
     chats = [WhatsAppChat(c, g, prefix, _transcript) for g in ([_find_group(c, args.group)] if args.group else c.groups)]
     agent_chat = next((x for x in chats if c.agent and c.agent.group.lower() in (x.g.label.lower(), x.g.jid.lower())), None)
     follow(chats, c.agent, agent_chat=agent_chat, after=args.after, interval=args.interval, polls=args.polls,
-           prefix_labels=not args.group)
+           prefix_labels=not args.group, once=args.once)
 
 
 def cmd_tail(c: cfg.Config, args) -> None:
@@ -296,6 +296,7 @@ def main() -> None:
     f.add_argument("--after", type=int, help="start after this archive rowid (default: where the last follow stopped)")
     f.add_argument("--interval", type=float, default=2, help="seconds between polls")
     f.add_argument("--polls", type=int, help="stop after this many polls (default: run until Ctrl-C)")
+    f.add_argument("--once", action="store_true", help="exit 0 after the next burst of new messages is printed; run it again for the one after (the cursor carries over)")
     f.set_defaults(fn=cmd_follow)
 
     tl = sub.add_parser("tail", help="stream one group's new messages as transcript lines, no batching or cursor file")
