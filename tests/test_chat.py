@@ -198,13 +198,14 @@ def test_follow_resumes_from_its_cursor_and_beats_while_reading(agent_run, db, m
     monkeypatch.setattr(Path, "touch", lambda p, *a, **k: beats.append(p.name) or real_touch(p, *a, **k))
     agent_run("follow", "--after", "0", "--polls", "1")
     assert "coordinator.alive" in beats and not (db.parent / "coordinator.alive").exists()  # removed on exit
-    saved = int((db.parent / "follow.cursor").read_text())
+    cursor = lambda: max(int(f.read_text()) for f in (db.parent / "follow").glob("*.cursor"))  # one file per group
+    saved = cursor()
     with sqlite3.connect(db) as conn:
         conn.execute("INSERT INTO messages VALUES (?,?,?,?,?,?,?,?)",
                      (GROUP, "G", "57153196953645", 0, ts(2026, 10, 4, 9), "text", "arrived while nobody followed", None))
     out = agent_run("follow", "--polls", "1")  # no --after: picks up where the last one stopped
     assert "arrived while nobody followed" in out and "#G]" in out
-    assert int((db.parent / "follow.cursor").read_text()) > saved
+    assert cursor() > saved
 
 
 def test_a_live_coordinator_takes_the_replies(agent_run, db, monkeypatch):

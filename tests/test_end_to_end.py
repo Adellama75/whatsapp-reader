@@ -97,7 +97,7 @@ def test_tail_streams_transcript_lines_without_a_cursor_file(run, db, monkeypatc
     assert out.startswith("[Sun 04 Oct 09:00 #T] Member-") and "room changed to 1.02" in out
     assert "447700900001" not in out and "Social Thursday" not in out
     assert out == run("transcript", "robotics soc", "--since", "2026-10-04", "--ids")  # same line, same pseudonym
-    assert not (db.parent / "follow.cursor").exists()
+    assert not (db.parent / "follow").exists()
 
 
 def test_download_asks_the_bridge_and_copies_the_file(run, db, tmp_path, monkeypatch):

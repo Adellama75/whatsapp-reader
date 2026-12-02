@@ -144,7 +144,7 @@ def cmd_follow(c: cfg.Config, args) -> None:
 def cmd_tail(c: cfg.Config, args) -> None:
     """Print each new message of one group as soon as it is stored, as transcript lines with ids, and
     a `[poll update]` line with the new tally whenever someone votes on a poll.
-    Unlike follow: no batching or debounce, and no data/follow.cursor (pass --after to resume)."""
+    Unlike follow: no batching or debounce, and no cursor file (pass --after to resume)."""
     from .chat import replies_to_bot
 
     g = _find_group(c, args.group)
