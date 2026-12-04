@@ -130,7 +130,7 @@ def cmd_follow(c: cfg.Config, args) -> None:
     """Stream bursts of new messages, with ids, for a coordinator session (like `tail -f`); see
     chatagent.follow. Following the [agent] group keeps data/coordinator.alive fresh, so the agent
     service leaves replies to whoever reads this."""
-    from chatagent import follow
+    from chatagent import follow, pipe_to
 
     from .chat import WhatsAppChat
 
@@ -138,7 +138,8 @@ def cmd_follow(c: cfg.Config, args) -> None:
     chats = [WhatsAppChat(c, g, prefix, _transcript) for g in ([_find_group(c, args.group)] if args.group else c.groups)]
     agent_chat = next((x for x in chats if c.agent and c.agent.group.lower() in (x.g.label.lower(), x.g.jid.lower())), None)
     follow(chats, c.agent, agent_chat=agent_chat, after=args.after, interval=args.interval, polls=args.polls,
-           prefix_labels=not args.group, once=args.once, reader=getattr(args, "reader", "") or "")
+           prefix_labels=not args.group, once=args.once, reader=getattr(args, "reader", "") or "",
+           deliver=pipe_to(args.to) if getattr(args, "to", None) else None)
 
 
 def cmd_tail(c: cfg.Config, args) -> None:
@@ -298,6 +299,7 @@ def main() -> None:
     f.add_argument("--polls", type=int, help="stop after this many polls (default: run until Ctrl-C)")
     f.add_argument("--as", dest="reader", metavar="NAME", help="follow under this name, with its own cursor: use one name per session when several follow the same chat")
     f.add_argument("--once", action="store_true", help="exit 0 after the next burst of new messages is printed; run it again for the one after (the cursor carries over)")
+    f.add_argument("--to", metavar="COMMAND", help="pipe each burst to this command's stdin instead of printing it, e.g. 'agent-dm send claude NAME': the follower can then run as a service, outside the session it feeds")
     f.set_defaults(fn=cmd_follow)
 
     tl = sub.add_parser("tail", help="stream one group's new messages as transcript lines, no batching or cursor file")
